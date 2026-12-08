@@ -22,9 +22,10 @@ out/
 *.key
 
 # Uploads & Local Storage
-storage/
-uploads/
-tmp/
+/storage/
+/uploads/
+/tmp/
+/apps/api/storage/
 
 # Logs & Test artifacts
 logs/
