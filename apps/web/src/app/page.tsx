@@ -13,9 +13,7 @@ import {
   FolderLock,
   ArrowRight,
   CheckCircle2,
-  AlertCircle,
   HelpCircle,
-  ExternalLink,
 } from 'lucide-react';
 import { INDIAN_STATES, TENDER_CATEGORIES, TENDERIQ_BRAND } from '@tenderiq/config';
 import { formatIndianCompact, formatISTDateTime } from '@tenderiq/utils';
@@ -34,11 +32,8 @@ interface TenderSummary {
   estimatedValue?: string | number | null;
   emdAmount?: string | number | null;
   closingDate?: string | null;
-  officialSourceUrl?: string | null;
-  lastSyncedAt?: string;
   isDemo: boolean;
   category?: { name: string; slug: string } | null;
-  source?: { name: string; baseUrl: string };
 }
 
 export default function HomePage() {
@@ -93,37 +88,37 @@ export default function HomePage() {
       <PublicNavbar />
 
       <main className="flex-1">
-        {/* Hero Section */}
-        <section className="border-b border-slate-200 bg-white py-16 dark:border-slate-800 dark:bg-[#0F172A] sm:py-24">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6">
+        {/* Clean Hero */}
+        <section className="border-b border-slate-200/80 bg-white py-20 dark:border-slate-800 dark:bg-[#0F172A] sm:py-24">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6">
             <div className="mx-auto max-w-3xl text-center">
-              <Badge tone="teal" className="mb-4">
-                Independent Indian Procurement Intelligence Platform
-              </Badge>
-              <h1 className="text-4xl font-bold tracking-tight text-[#0F172A] dark:text-white sm:text-5xl">
+              <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#14B8A6]" />
+                Independent Indian Procurement Intelligence
+              </div>
+              <h1 className="mt-5 text-4xl font-bold tracking-tight text-[#0F172A] dark:text-white sm:text-5xl sm:leading-[1.12]">
                 Your Next Business Opportunity Starts Here
               </h1>
-              <p className="mt-4 text-lg text-slate-600 dark:text-slate-300">
-                Discover government & PSU tenders, analyze NIT/RFP clauses with grounded citations,
-                assess eligibility transparently, and manage bids end-to-end.
+              <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-slate-600 dark:text-slate-300 sm:text-lg">
+                Discover tenders, decode NIT requirements with grounded citations, verify eligibility honestly, and price bids with confidence.
               </p>
             </div>
 
-            {/* Intelligent Search Bar */}
+            {/* Unified Search Bar */}
             <form
               onSubmit={handleSearch}
-              className="mx-auto mt-10 max-w-5xl rounded-2xl border border-slate-200 bg-[#F8FAFC] p-3 shadow-sm dark:border-slate-700 dark:bg-[#020617]"
+              className="mx-auto mt-10 max-w-4xl rounded-2xl border border-slate-200 bg-[#F8FAFC] p-2.5 shadow-sm dark:border-slate-700 dark:bg-[#020617]"
             >
-              <div className="grid gap-3 md:grid-cols-12">
+              <div className="grid gap-2 md:grid-cols-12">
                 <div className="relative md:col-span-5">
-                  <Search className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
+                  <Search className="absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
                   <input
                     type="text"
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                     placeholder="Search tender title, NIT reference, keyword..."
                     aria-label="Search tenders"
-                    className="w-full rounded-lg border border-slate-200 bg-white py-2.5 pl-9 pr-3 text-sm outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-900"
+                    className="h-10 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-3 text-sm outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-900"
                   />
                 </div>
                 <div className="md:col-span-3">
@@ -131,13 +126,11 @@ export default function HomePage() {
                     value={category}
                     onChange={(e) => setCategory(e.target.value)}
                     aria-label="Select category"
-                    className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-900"
+                    className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-900"
                   >
                     <option value="">All Categories</option>
                     {TENDER_CATEGORIES.map((c) => (
-                      <option key={c.slug} value={c.slug}>
-                        {c.name}
-                      </option>
+                      <option key={c.slug} value={c.slug}>{c.name}</option>
                     ))}
                   </select>
                 </div>
@@ -146,77 +139,98 @@ export default function HomePage() {
                     value={state}
                     onChange={(e) => setState(e.target.value)}
                     aria-label="Select state"
-                    className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-900"
+                    className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-900"
                   >
                     <option value="">All States</option>
                     {INDIAN_STATES.map((s) => (
-                      <option key={s} value={s}>
-                        {s}
-                      </option>
+                      <option key={s} value={s}>{s}</option>
                     ))}
                   </select>
                 </div>
                 <div className="md:col-span-2">
-                  <Button type="submit" className="w-full py-2.5">
-                    Search Tenders
+                  <Button type="submit" className="h-10 w-full rounded-xl">
+                    Search
                   </Button>
                 </div>
               </div>
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-slate-500">
-                <span>{TENDERIQ_BRAND.disclaimer}</span>
-                <Link href="/ai-analyzer" className="inline-flex items-center gap-1 font-medium text-[#2563EB] hover:underline">
-                  <Sparkles className="h-3.5 w-3.5" /> Analyze an NIT/RFP PDF with AI
-                </Link>
-              </div>
             </form>
+
+            <div className="mx-auto mt-4 flex max-w-4xl flex-wrap items-center justify-between gap-2 px-1 text-xs text-slate-500">
+              <span>{TENDERIQ_BRAND.disclaimer}</span>
+              <Link href="/ai-analyzer" className="inline-flex items-center gap-1 font-medium text-[#2563EB] hover:underline">
+                <Sparkles className="h-3.5 w-3.5" /> Analyze NIT PDF with AI →
+              </Link>
+            </div>
+
+            {/* Minimal Category Pills */}
+            <div className="mx-auto mt-8 flex max-w-4xl flex-wrap items-center justify-center gap-2">
+              {TENDER_CATEGORIES.slice(0, 8).map((cat) => (
+                <Link
+                  key={cat.slug}
+                  href={`/tenders?category=${cat.slug}`}
+                  className="rounded-full border border-slate-200 bg-white px-3.5 py-1 text-xs font-medium text-slate-600 transition-colors hover:border-[#2563EB] hover:text-[#2563EB] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
+                >
+                  {cat.name}
+                </Link>
+              ))}
+              <Link
+                href="/tenders/categories"
+                className="rounded-full px-3 py-1 text-xs font-medium text-[#2563EB] hover:underline"
+              >
+                All 27 sectors →
+              </Link>
+            </div>
           </div>
         </section>
 
-        {/* Latest Available Tenders */}
-        <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
-          <div className="flex flex-wrap items-center justify-between gap-4">
+        {/* Latest Indexed Opportunities */}
+        <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+          <div className="flex items-end justify-between gap-4">
             <div>
-              <h2 className="text-2xl font-bold text-[#0F172A] dark:text-white">Latest Indexed Opportunities</h2>
-              <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-                Every record displays source provenance, synchronization timestamp, and official portal links.
+              <h2 className="text-2xl font-bold tracking-tight text-[#0F172A] dark:text-white">
+                Latest Indexed Opportunities
+              </h2>
+              <p className="mt-1 text-sm text-slate-500">
+                Every record displays source provenance, sync timestamps, and official portal links.
               </p>
             </div>
-            <Link href="/tenders">
-              <Button variant="outline" size="sm">
-                Explore All Tenders <ArrowRight className="h-4 w-4" />
-              </Button>
+            <Link href="/tenders" className="inline-flex items-center gap-1 text-sm font-medium text-[#2563EB] hover:underline">
+              Explore all <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
 
           <div className="mt-6 grid gap-4 md:grid-cols-2">
             {(latestTenders?.items ?? []).map((t) => (
-              <Card key={t.id} className="flex flex-col justify-between">
+              <Card key={t.id} className="flex flex-col justify-between transition-colors hover:border-slate-300 dark:hover:border-slate-700">
                 <div>
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-1.5">
                     {t.isDemo && <ProvenanceBadge kind="DEMO" />}
                     {t.category && <Badge tone="blue">{t.category.name}</Badge>}
                     {t.state && <Badge tone="neutral">{t.state}</Badge>}
                   </div>
-                  <Link href={`/tenders/${t.slug}`} className="mt-3 block text-base font-semibold text-[#0F172A] hover:text-[#2563EB] dark:text-white">
+                  <Link
+                    href={`/tenders/${t.slug}`}
+                    className="mt-3 block text-base font-semibold leading-snug text-[#0F172A] hover:text-[#2563EB] dark:text-white"
+                  >
                     {t.title}
                   </Link>
-                  <p className="mt-1 text-xs text-slate-500 tabular-nums">
-                    Ref: {t.referenceNumber} · {t.issuingAuthorityName || 'Not Disclosed'}
+                  <p className="mt-1.5 text-xs text-slate-500 tabular-nums">
+                    {t.referenceNumber} · {t.issuingAuthorityName || 'Not Disclosed'}
                   </p>
                 </div>
 
-                <div className="mt-4 grid grid-cols-3 gap-2 border-t border-slate-100 pt-3 text-xs dark:border-slate-800">
+                <div className="mt-5 grid grid-cols-3 gap-3 border-t border-slate-100 pt-3.5 text-xs dark:border-slate-800">
                   <div>
-                    <span className="text-slate-500">Est. Value</span>
-                    <div className="font-semibold tabular-nums">{formatIndianCompact(t.estimatedValue)}</div>
+                    <span className="text-slate-400">Est. Value</span>
+                    <div className="mt-0.5 font-semibold tabular-nums">{formatIndianCompact(t.estimatedValue)}</div>
                   </div>
                   <div>
-                    <span className="text-slate-500">EMD</span>
-                    <div className="font-semibold tabular-nums">{formatIndianCompact(t.emdAmount)}</div>
+                    <span className="text-slate-400">EMD</span>
+                    <div className="mt-0.5 font-semibold tabular-nums">{formatIndianCompact(t.emdAmount)}</div>
                   </div>
                   <div>
-                    <span className="text-slate-500">Closing</span>
-                    <div className="font-semibold tabular-nums">
+                    <span className="text-slate-400">Closing</span>
+                    <div className="mt-0.5 font-semibold tabular-nums">
                       {t.closingDate ? formatISTDateTime(t.closingDate).split(',')[0] : 'Not Disclosed'}
                     </div>
                   </div>
@@ -226,194 +240,162 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* Popular Categories */}
-        <section className="border-y border-slate-200 bg-white py-14 dark:border-slate-800 dark:bg-[#0F172A]">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6">
-            <h2 className="text-2xl font-bold text-[#0F172A] dark:text-white">Popular Procurement Categories</h2>
-            <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-              {TENDER_CATEGORIES.slice(0, 12).map((cat) => (
-                <Link
-                  key={cat.slug}
-                  href={`/tenders?category=${cat.slug}`}
-                  className="rounded-lg border border-slate-200 bg-[#F8FAFC] p-3 text-sm font-medium text-slate-800 transition-colors hover:border-[#2563EB] hover:text-[#2563EB] dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
-                >
-                  {cat.name}
-                </Link>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* AI Eligibility Demonstration (Explicitly Labeled Demonstration) */}
-        <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
-          <div className="grid gap-8 lg:grid-cols-2 lg:items-center">
-            <div>
-              <ProvenanceBadge kind="DEMO" />
-              <h2 className="mt-3 text-2xl font-bold text-[#0F172A] dark:text-white">
-                Explainable AI Eligibility & Clause Grounding
-              </h2>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                TenderIQ compares extracted NIT clauses against your verified business profile—turnover,
-                ISO certifications, contractor licenses, and past project value—without ever hiding
-                mandatory eligibility failures behind an aggregate score.
-              </p>
-              <ul className="mt-4 space-y-2 text-sm text-slate-700 dark:text-slate-300">
-                <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-[#16A34A]" /> Every extracted requirement linked to page & section</li>
-                <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-[#16A34A]" /> Missing evidence explicitly flagged for human verification</li>
-                <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-[#16A34A]" /> Prompt-injection isolated document ingestion</li>
-              </ul>
-            </div>
-
-            <Card className="border-teal-200 dark:border-teal-900">
-              <div className="flex items-center justify-between border-b border-slate-100 pb-3 dark:border-slate-800">
-                <span className="text-sm font-semibold">Sample Eligibility Breakdown (Demonstration)</span>
-                <Badge tone="amber">CONDITIONAL GAPS</Badge>
-              </div>
-              <div className="mt-4 space-y-3 text-xs">
-                <div className="flex items-start justify-between gap-3 rounded-lg bg-green-50 p-3 dark:bg-green-950/30">
-                  <div>
-                    <div className="font-semibold text-slate-900 dark:text-white">ISO/IEC 27001 Certification (p.14, Sec 3.4)</div>
-                    <div className="text-slate-600 dark:text-slate-300">Evidence: Recorded in Business Profile</div>
-                  </div>
-                  <Badge tone="green">MEETS</Badge>
+        {/* Core Workflow + Transparent AI Eligibility Demo */}
+        <section className="border-y border-slate-200/80 bg-white py-16 dark:border-slate-800 dark:bg-[#0F172A]">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6">
+            <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
+              <div className="space-y-6">
+                <div>
+                  <h2 className="text-2xl font-bold tracking-tight text-[#0F172A] dark:text-white">
+                    Built for Real Bid Execution
+                  </h2>
+                  <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                    From parsing complex NIT documents to modeling BOQ margins and tracking certificates—every tool works together cleanly.
+                  </p>
                 </div>
-                <div className="flex items-start justify-between gap-3 rounded-lg bg-amber-50 p-3 dark:bg-amber-950/30">
-                  <div>
-                    <div className="font-semibold text-slate-900 dark:text-white">Audited FY 2024-25 CA Turnover Certificate (p.12, Sec 3.2)</div>
-                    <div className="text-slate-600 dark:text-slate-300">Action: Upload signed UDIN PDF to Vault</div>
-                  </div>
-                  <Badge tone="amber">EVIDENCE MISSING</Badge>
-                </div>
-                <div className="flex items-start justify-between gap-3 rounded-lg bg-red-50 p-3 dark:bg-red-950/30">
-                  <div>
-                    <div className="font-semibold text-slate-900 dark:text-white">Mandatory Class-A Electrical License (Sample Check)</div>
-                    <div className="text-slate-600 dark:text-slate-300">Mandatory gap surfaced prominently — never masked</div>
-                  </div>
-                  <Badge tone="red">DOES NOT MEET</Badge>
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  {[
+                    { icon: Briefcase, title: 'Kanban Workspace', desc: '17-stage pipeline with checklists & approvals.' },
+                    { icon: Calculator, title: 'Smart Bid Calculator', desc: 'Margin vs. markup & sensitivity modeling.' },
+                    { icon: FolderLock, title: 'Private Vault', desc: 'Encrypted storage with expiry alerts.' },
+                    { icon: ShieldCheck, title: 'Strict Governance', desc: 'Human review gates & zero fake claims.' },
+                  ].map((f) => {
+                    const Icon = f.icon;
+                    return (
+                      <div key={f.title} className="rounded-xl border border-slate-200/80 bg-[#F8FAFC] p-4 dark:border-slate-800 dark:bg-slate-900/60">
+                        <Icon className="h-5 w-5 text-[#2563EB]" />
+                        <h3 className="mt-2.5 text-sm font-semibold">{f.title}</h3>
+                        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{f.desc}</p>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
-            </Card>
-          </div>
-        </section>
 
-        {/* Bid Workflow & Platform Pillars */}
-        <section className="border-y border-slate-200 bg-white py-14 dark:border-slate-800 dark:bg-[#0F172A]">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6">
-            <h2 className="text-center text-2xl font-bold text-[#0F172A] dark:text-white">
-              End-to-End Bid Execution Suite
-            </h2>
-            <div className="mt-8 grid gap-5 md:grid-cols-4">
-              {[
-                {
-                  icon: Briefcase,
-                  title: 'Kanban Bid Workspace',
-                  desc: '17-stage workflow from Discovery to Award with tasks, approvals, and corrigendum alerts.',
-                },
-                {
-                  icon: Calculator,
-                  title: 'Smart Costing & BOQ',
-                  desc: 'Margin vs. markup modeling, sensitivity analysis, and XLSX/CSV BOQ import & export.',
-                },
-                {
-                  icon: FolderLock,
-                  title: 'Private Document Vault',
-                  desc: 'Encrypted private storage with expiry reminders and short-lived signed access URLs.',
-                },
-                {
-                  icon: ShieldCheck,
-                  title: 'Ethical Governance',
-                  desc: 'Human approval gates on proposals, zero fabricated credentials, and strict tenant isolation.',
-                },
-              ].map((f) => {
-                const Icon = f.icon;
-                return (
-                  <Card key={f.title}>
-                    <Icon className="h-6 w-6 text-[#2563EB]" />
-                    <h3 className="mt-3 text-base font-semibold text-[#0F172A] dark:text-white">{f.title}</h3>
-                    <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{f.desc}</p>
-                  </Card>
-                );
-              })}
+              <Card className="border-slate-200 bg-[#F8FAFC] p-6 dark:border-slate-800 dark:bg-[#020617]">
+                <div className="flex items-center justify-between border-b border-slate-200/80 pb-3.5 dark:border-slate-800">
+                  <div>
+                    <ProvenanceBadge kind="DEMO" />
+                    <h3 className="mt-2 text-sm font-semibold">Explainable Eligibility Check</h3>
+                  </div>
+                  <Badge tone="amber">CONDITIONAL GAPS</Badge>
+                </div>
+                <div className="mt-4 space-y-2.5 text-xs">
+                  <div className="flex items-center justify-between gap-3 rounded-lg bg-white p-3 shadow-sm dark:bg-slate-900">
+                    <div>
+                      <div className="font-medium text-slate-900 dark:text-white">ISO/IEC 27001 Certification (p.14)</div>
+                      <div className="text-slate-500">Matched in business profile</div>
+                    </div>
+                    <Badge tone="green">MEETS</Badge>
+                  </div>
+                  <div className="flex items-center justify-between gap-3 rounded-lg bg-white p-3 shadow-sm dark:bg-slate-900">
+                    <div>
+                      <div className="font-medium text-slate-900 dark:text-white">Audited FY 2024-25 Turnover (p.12)</div>
+                      <div className="text-slate-500">Upload CA UDIN certificate to vault</div>
+                    </div>
+                    <Badge tone="amber">EVIDENCE MISSING</Badge>
+                  </div>
+                  <div className="flex items-center justify-between gap-3 rounded-lg bg-white p-3 shadow-sm dark:bg-slate-900">
+                    <div>
+                      <div className="font-medium text-slate-900 dark:text-white">Mandatory Class-A License</div>
+                      <div className="text-slate-500">Mandatory failures are never masked</div>
+                    </div>
+                    <Badge tone="red">DOES NOT MEET</Badge>
+                  </div>
+                </div>
+              </Card>
             </div>
           </div>
         </section>
 
-        {/* Pricing Preview */}
-        <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
+        {/* Pricing */}
+        <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
           <div className="text-center">
-            <h2 className="text-2xl font-bold text-[#0F172A] dark:text-white">Transparent Subscription Plans</h2>
-            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-              Configurable plans designed for solo MSME bidders, growing contractors, and enterprise teams.
+            <h2 className="text-2xl font-bold tracking-tight text-[#0F172A] dark:text-white">
+              Simple, Configurable Plans
+            </h2>
+            <p className="mt-1 text-sm text-slate-500">
+              Start free and upgrade as your bidding volume and team grow.
             </p>
           </div>
-          <div className="mt-8 grid gap-5 md:grid-cols-4">
-            {(plans ?? []).slice(0, 4).map((p) => (
-              <Card key={p.id} className="flex flex-col justify-between">
-                <div>
-                  <div className="text-sm font-semibold text-[#2563EB]">{p.name}</div>
-                  <div className="mt-2 text-3xl font-bold tabular-nums text-[#0F172A] dark:text-white">
-                    {Number(p.monthlyPriceInr) === 0 ? 'Free' : `₹${Number(p.monthlyPriceInr).toLocaleString('en-IN')}`}
-                    {Number(p.monthlyPriceInr) > 0 && <span className="text-xs font-normal text-slate-500">/mo</span>}
+          <div className="mt-8 grid gap-4 md:grid-cols-4">
+            {(plans ?? []).slice(0, 4).map((p) => {
+              const highlighted = p.tier === 'PROFESSIONAL';
+              return (
+                <Card
+                  key={p.id}
+                  className={
+                    highlighted
+                      ? 'flex flex-col justify-between border-[#2563EB] ring-1 ring-[#2563EB]/20'
+                      : 'flex flex-col justify-between'
+                  }
+                >
+                  <div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-semibold text-[#2563EB]">{p.name}</span>
+                      {highlighted && <Badge tone="blue">Popular</Badge>}
+                    </div>
+                    <div className="mt-3 text-3xl font-bold tabular-nums text-[#0F172A] dark:text-white">
+                      {Number(p.monthlyPriceInr) === 0 ? 'Free' : `₹${Number(p.monthlyPriceInr).toLocaleString('en-IN')}`}
+                      {Number(p.monthlyPriceInr) > 0 && <span className="text-xs font-normal text-slate-500">/mo</span>}
+                    </div>
+                    <p className="mt-2 text-xs text-slate-500">{p.description}</p>
+                    <ul className="mt-4 space-y-2 text-xs text-slate-600 dark:text-slate-300">
+                      {Object.values(p.features || {}).map((feat) => (
+                        <li key={feat} className="flex items-start gap-2">
+                          <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#16A34A]" />
+                          <span>{feat}</span>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
-                  <p className="mt-2 text-xs text-slate-600 dark:text-slate-400">{p.description}</p>
-                  <ul className="mt-4 space-y-2 text-xs text-slate-700 dark:text-slate-300">
-                    {Object.values(p.features || {}).map((feat) => (
-                      <li key={feat} className="flex items-start gap-2">
-                        <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#16A34A]" />
-                        <span>{feat}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-                <Link href="/register" className="mt-6 block">
-                  <Button variant={p.tier === 'PROFESSIONAL' ? 'primary' : 'outline'} className="w-full" size="sm">
-                    Choose {p.name}
-                  </Button>
-                </Link>
-              </Card>
-            ))}
+                  <Link href="/register" className="mt-6 block">
+                    <Button variant={highlighted ? 'primary' : 'outline'} className="w-full" size="sm">
+                      Choose {p.name}
+                    </Button>
+                  </Link>
+                </Card>
+              );
+            })}
           </div>
         </section>
 
         {/* FAQs + Newsletter */}
-        <section className="border-t border-slate-200 bg-white py-14 dark:border-slate-800 dark:bg-[#0F172A]">
-          <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-2">
-            <div>
-              <h2 className="text-2xl font-bold text-[#0F172A] dark:text-white">Frequently Asked Questions</h2>
-              <div className="mt-5 space-y-4">
-                {[
-                  {
-                    q: 'Is TenderIQ an official government procurement portal?',
-                    a: 'No. TenderIQ is an independent business assistance platform. Always verify official NITs and submit bids through authorized portals like eprocure.gov.in, gem.gov.in, or ireps.gov.in.',
-                  },
-                  {
-                    q: 'How does TenderIQ handle tender data from CPPP, GeM, or State portals?',
-                    a: 'We respect portal terms of use and never bypass CAPTCHAs or access restrictions. Users can upload NIT PDFs/DOCX/XLSX directly, import authorized CSV feeds, or connect licensed data APIs.',
-                  },
-                  {
-                    q: 'Are our bid prices and vault documents kept confidential?',
-                    a: 'Yes. All bid workspaces, BOQs, and document vault files are tenant-isolated by organization, stored privately, and accessed via short-lived signed URLs.',
-                  },
-                ].map((faq) => (
-                  <div key={faq.q} className="rounded-lg border border-slate-200 p-4 dark:border-slate-800">
-                    <div className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white">
-                      <HelpCircle className="h-4 w-4 text-[#2563EB]" />
-                      {faq.q}
-                    </div>
-                    <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">{faq.a}</p>
+        <section className="border-t border-slate-200/80 bg-white py-16 dark:border-slate-800 dark:bg-[#0F172A]">
+          <div className="mx-auto grid max-w-6xl gap-10 px-4 sm:px-6 lg:grid-cols-2">
+            <div className="space-y-3">
+              <h2 className="text-xl font-bold text-[#0F172A] dark:text-white">Frequently Asked Questions</h2>
+              {[
+                {
+                  q: 'Is TenderIQ an official government procurement portal?',
+                  a: 'No. TenderIQ is an independent assistance platform. Always verify official NITs and submit bids on authorized portals like eprocure.gov.in, gem.gov.in, or ireps.gov.in.',
+                },
+                {
+                  q: 'How are tenders imported into TenderIQ?',
+                  a: 'Through authorized API/OGD feeds, structured CSV imports, or direct upload of official NIT PDFs/DOCX/XLSX—never via unauthorized scraping.',
+                },
+                {
+                  q: 'Is our bid pricing and document vault confidential?',
+                  a: 'Yes. All workspaces, BOQs, and vault files are strictly tenant-isolated and served via short-lived signed URLs.',
+                },
+              ].map((faq) => (
+                <div key={faq.q} className="rounded-xl border border-slate-200/80 p-4 dark:border-slate-800">
+                  <div className="flex items-center gap-2 text-sm font-semibold">
+                    <HelpCircle className="h-4 w-4 text-[#2563EB]" />
+                    {faq.q}
                   </div>
-                ))}
-              </div>
+                  <p className="mt-1.5 text-xs leading-relaxed text-slate-500 dark:text-slate-400">{faq.a}</p>
+                </div>
+              ))}
             </div>
 
-            <Card className="flex flex-col justify-center">
-              <h3 className="text-xl font-bold text-[#0F172A] dark:text-white">
-                Procurement Intelligence Digest
-              </h3>
-              <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-                Receive weekly procurement guides, GFR compliance updates, and platform releases.
+            <Card className="flex flex-col justify-center bg-[#F8FAFC] p-6 dark:bg-[#020617]">
+              <h3 className="text-lg font-bold">Procurement Briefing</h3>
+              <p className="mt-1.5 text-sm text-slate-500">
+                Weekly updates on public procurement compliance, BOQ best practices, and product releases.
               </p>
-              <form onSubmit={handleNewsletter} className="mt-5 flex flex-col gap-3 sm:flex-row">
+              <form onSubmit={handleNewsletter} className="mt-5 flex flex-col gap-2.5 sm:flex-row">
                 <input
                   type="email"
                   required
@@ -421,14 +403,13 @@ export default function HomePage() {
                   onChange={(e) => setNewsletterEmail(e.target.value)}
                   placeholder="you@company.in"
                   aria-label="Newsletter email"
-                  className="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-900"
+                  className="h-10 flex-1 rounded-lg border border-slate-300 bg-white px-3 text-sm outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-900"
                 />
-                <Button type="submit">Subscribe</Button>
+                <Button type="submit" className="h-10">Subscribe</Button>
               </form>
-              <div className="mt-6 flex items-center gap-3 text-xs text-slate-500">
-                <AlertCircle className="h-4 w-4 text-[#14B8A6]" />
-                <span>Need enterprise integration? <Link href="/contact" className="text-[#2563EB] underline">Contact our team</Link>.</span>
-              </div>
+              <p className="mt-4 text-xs text-slate-500">
+                Questions? <Link href="/contact" className="text-[#2563EB] hover:underline">Contact our team</Link>.
+              </p>
             </Card>
           </div>
         </section>
