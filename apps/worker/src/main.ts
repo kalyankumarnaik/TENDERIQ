@@ -1,3 +1,11 @@
+import * as fs from 'fs';
+import * as path from 'path';
+
+const rootEnv = path.resolve(__dirname, '../../../.env');
+if (fs.existsSync(rootEnv) && typeof process.loadEnvFile === 'function') {
+  process.loadEnvFile(rootEnv);
+}
+
 import { Worker, Queue } from 'bullmq';
 import { prisma } from '@tenderiq/database';
 import { PrivateObjectStorage } from '@tenderiq/storage';

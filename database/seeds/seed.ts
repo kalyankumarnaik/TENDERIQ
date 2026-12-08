@@ -1,6 +1,13 @@
+import * as fs from 'fs';
+import * as path from 'path';
 import { PrismaClient, SubscriptionTier, UserRoleCode, IngestionMethod, TenderStatus, VerificationStatus } from '@prisma/client';
 import * as argon2 from 'argon2';
 import { TENDER_CATEGORIES } from '@tenderiq/config';
+
+const rootEnvPath = path.resolve(__dirname, '../../.env');
+if (fs.existsSync(rootEnvPath) && typeof process.loadEnvFile === 'function') {
+  process.loadEnvFile(rootEnvPath);
+}
 
 const prisma = new PrismaClient();
 

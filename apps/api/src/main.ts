@@ -1,4 +1,12 @@
 import 'reflect-metadata';
+import * as fs from 'fs';
+import * as path from 'path';
+
+const rootEnv = path.resolve(__dirname, '../../../.env');
+if (fs.existsSync(rootEnv) && typeof process.loadEnvFile === 'function') {
+  process.loadEnvFile(rootEnv);
+}
+
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import cookieParser from 'cookie-parser';
