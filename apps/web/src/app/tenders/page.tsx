@@ -1,6 +1,13 @@
 import React, { Suspense } from 'react';
+import type { Metadata } from 'next';
 import { PublicNavbar, PublicFooter } from '@/components/shell';
 import { TenderExplorer } from '@/components/tender-explorer';
+
+export const metadata: Metadata = {
+  title: 'Search Government & PSU Tenders',
+  description:
+    'Search active Indian Central, State, and PSU procurement tenders with official source provenance, EMD filters, and CSV export.',
+};
 
 export default function TendersPage() {
   return (
