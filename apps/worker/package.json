@@ -1,0 +1,29 @@
+{
+  "name": "@tenderiq/worker",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "tsx watch src/main.ts",
+    "build": "tsc",
+    "start": "node dist/main.js",
+    "typecheck": "tsc --noEmit",
+    "lint": "tsc --noEmit",
+    "test": "echo \"Worker tests run via integration suite\""
+  },
+  "dependencies": {
+    "@tenderiq/config": "workspace:*",
+    "@tenderiq/database": "workspace:*",
+    "@tenderiq/notifications": "workspace:*",
+    "@tenderiq/procurement-sources": "workspace:*",
+    "@tenderiq/storage": "workspace:*",
+    "@tenderiq/types": "workspace:*",
+    "@tenderiq/utils": "workspace:*",
+    "bullmq": "^5.45.0",
+    "ioredis": "^5.5.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.10",
+    "tsx": "^4.19.3",
+    "typescript": "^5.7.3"
+  }
+}
