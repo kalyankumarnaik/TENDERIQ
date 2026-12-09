@@ -1,0 +1,4 @@
+ItemCode,Description,Unit,Quantity,MaterialRate,LabourRate,TaxPct
+BOQ-01,"Supply and installation of 10kVA online UPS with battery bank",Nos,2,145000,12000,18
+BOQ-02,"CAT6A armored network cabling including termination",Meters,500,65,25,18
+BOQ-03,"Annual preventive maintenance & onsite SLA support",Year,1,0,48000,18
