@@ -1,0 +1,44 @@
+[
+  {
+    "id": "eval-01",
+    "question": "What is the Earnest Money Deposit (EMD)?",
+    "contextChunks": [
+      {
+        "source": "NIT Section 2",
+        "page": 5,
+        "section": "Financial Schedule",
+        "text": "Earnest Money Deposit (EMD) of INR 2,50,000 must be submitted before closing."
+      },
+      {
+        "source": "NIT Section 6",
+        "page": 19,
+        "section": "Delivery",
+        "text": "Hardware delivery shall conclude within 45 days."
+      }
+    ],
+    "expected_source": "NIT Section 2",
+    "expected_page": 5,
+    "must_contain": "2,50,000"
+  },
+  {
+    "id": "eval-02",
+    "question": "What is the minimum annual turnover required?",
+    "contextChunks": [
+      {
+        "source": "RFP Eligibility",
+        "page": 12,
+        "section": "Financial Eligibility",
+        "text": "The bidder must have minimum average annual turnover of INR 3.50 Crore over last 3 FYs."
+      },
+      {
+        "source": "RFP Scope",
+        "page": 3,
+        "section": "Introduction",
+        "text": "This RFP invites proposals for managed cloud governance."
+      }
+    ],
+    "expected_source": "RFP Eligibility",
+    "expected_page": 12,
+    "must_contain": "3.50 Crore"
+  }
+]
