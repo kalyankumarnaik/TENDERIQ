@@ -1,0 +1,39 @@
+name: TenderIQ CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  node-ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm db:generate
+      - run: pnpm --filter "./packages/*" --filter "./integrations/*" --filter "@tenderiq/database" build
+      - run: pnpm typecheck
+      - run: pnpm --filter "@tenderiq/api" build
+      - run: pnpm --filter "@tenderiq/worker" build
+      - run: pnpm --filter "@tenderiq/web" build
+      - run: pnpm --filter "@tenderiq/api" test
+      - run: pnpm audit --audit-level=high || true
+
+  ai-service-ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install -r apps/ai-service/requirements.txt
+      - run: pytest apps/ai-service/tests -v
