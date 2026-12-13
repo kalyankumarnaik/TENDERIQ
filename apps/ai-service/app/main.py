@@ -1,8 +1,10 @@
 import base64
 import hashlib
+import hmac
 import io
 import os
 import re
+import secrets
 from typing import Any, List, Optional
 
 import numpy as np
@@ -27,7 +29,17 @@ try:
 except ImportError:
     openpyxl = None  # type: ignore
 
-INTERNAL_SECRET = os.getenv("AI_SERVICE_SECRET", "dev-ai-internal-secret")
+def _resolve_internal_secret() -> str:
+    """Resolve internal service token from env or generate an ephemeral dev token."""
+    configured = os.getenv("AI_SERVICE_SECRET")
+    if configured:
+        return configured
+    if os.getenv("APP_ENV") == "production":
+        raise RuntimeError("AI_SERVICE_SECRET must be set in production")
+    return secrets.token_hex(32)
+
+
+INTERNAL_SECRET = _resolve_internal_secret()
 AI_PROVIDER = os.getenv("AI_PROVIDER", "extractive")
 MODEL_VERSION = os.getenv("AI_MODEL", "tenderiq-extractive-v1")
 EMBEDDING_DIM = 384
@@ -48,11 +60,13 @@ app = FastAPI(
 
 
 def verify_internal_token(token: Optional[str]) -> None:
-    if INTERNAL_SECRET and token != INTERNAL_SECRET:
+    """Validate the internal X-Internal-Service-Token using constant-time comparison."""
+    if not token or not hmac.compare_digest(token, INTERNAL_SECRET):
         raise HTTPException(status_code=401, detail="Unauthorized internal service request")
 
 
 def sanitize_untrusted_text(text: str) -> tuple[str, bool]:
+    """Strip prompt-injection directives from untrusted procurement document text."""
     detected = False
     cleaned = text
     for pattern in INJECTION_PATTERNS:
@@ -83,6 +97,7 @@ def deterministic_embedding(text: str, dim: int = EMBEDDING_DIM) -> List[float]:
 
 
 def extract_text_from_bytes(filename: str, mime_type: str, raw: bytes) -> tuple[str, int, List[dict]]:
+    """Extract normalized page-level text from PDF, DOCX, XLSX, or UTF-8 documents."""
     lower_name = filename.lower()
     pages: List[dict] = []
 

@@ -4,7 +4,7 @@ import { PaymentStatus } from '@tenderiq/database';
 import { BillingController } from '../src/modules/billing/billing.module';
 
 describe('BillingController Razorpay Webhook Idempotency', () => {
-  const secret = 'rzp_test_webhook_secret';
+  const secret = crypto.randomBytes(16).toString('hex');
 
   beforeAll(() => {
     process.env.RAZORPAY_WEBHOOK_SECRET = secret;

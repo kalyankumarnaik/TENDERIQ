@@ -1,3 +1,4 @@
+import * as crypto from 'crypto';
 import * as fs from 'fs';
 import * as path from 'path';
 import { PrismaClient, SubscriptionTier, UserRoleCode, IngestionMethod, TenderStatus, VerificationStatus } from '@prisma/client';
@@ -235,8 +236,16 @@ async function main() {
     });
   }
 
-  // 6. Seed Demo Users & Organizations (dev accounts)
-  const devPasswordHash = await argon2.hash('TenderIQ@2026!');
+  // 6. Seed Demo Users & Organizations (dev accounts only)
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('Demo database seeding is disabled in production.');
+  }
+  const configuredSeedPassword = process.env.DEMO_SEED_PASSWORD;
+  const effectiveDemoPassword = configuredSeedPassword || crypto.randomBytes(12).toString('base64url');
+  if (!configuredSeedPassword) {
+    console.log(`Generated ephemeral dev seed password for demo accounts: ${effectiveDemoPassword}`);
+  }
+  const devPasswordHash = await argon2.hash(effectiveDemoPassword);
 
   const adminUser = await prisma.user.upsert({
     where: { email: 'admin@tenderiq.demo' },

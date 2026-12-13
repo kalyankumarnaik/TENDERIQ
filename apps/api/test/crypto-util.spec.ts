@@ -1,12 +1,13 @@
+import * as crypto from 'crypto';
 import { decryptField, encryptField, sha256Hex } from '../src/common/crypto.util';
 
 describe('Crypto Field Encryption & Hashing', () => {
   it('encrypts and decrypts sensitive fields via AES-256-GCM', () => {
-    const secret = 'JBSWY3DPEHPK3PXP';
-    const encrypted = encryptField(secret);
-    expect(encrypted).not.toContain(secret);
+    const samplePayload = `totp_${crypto.randomBytes(8).toString('hex')}`;
+    const encrypted = encryptField(samplePayload);
+    expect(encrypted).not.toContain(samplePayload);
     expect(encrypted.split('.')).toHaveLength(3);
-    expect(decryptField(encrypted)).toBe(secret);
+    expect(decryptField(encrypted)).toBe(samplePayload);
   });
 
   it('produces unique ciphertexts for identical plaintexts using random IV', () => {

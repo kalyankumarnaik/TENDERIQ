@@ -10,7 +10,12 @@ import { JwtService } from '@nestjs/jwt';
 import { UserRoleCode } from '@tenderiq/database';
 import { AuthUser, IS_PUBLIC_KEY, ROLES_KEY } from '../decorators';
 import { PrismaService } from '../prisma.module';
+import { resolveRuntimeSecret } from '../runtime-secrets';
 
+/**
+ * Enforces JWT bearer authentication and verifies active organization membership
+ * when `x-organization-id` or an organization claim is present in the token.
+ */
 @Injectable()
 export class JwtAuthGuard implements CanActivate {
   constructor(
@@ -40,7 +45,7 @@ export class JwtAuthGuard implements CanActivate {
         role: UserRoleCode;
         orgId?: string;
       }>(token, {
-        secret: process.env.JWT_ACCESS_SECRET || 'dev-access-secret-change-in-production',
+        secret: resolveRuntimeSecret('JWT_ACCESS_SECRET'),
       });
 
       const requestedOrgId = (request.headers['x-organization-id'] as string | undefined) || payload.orgId;
@@ -100,6 +105,9 @@ export class JwtAuthGuard implements CanActivate {
   }
 }
 
+/**
+ * Enforces role-based access control using `@Roles(...)` handler/class metadata.
+ */
 @Injectable()
 export class RolesGuard implements CanActivate {
   constructor(private readonly reflector: Reflector) {}
@@ -129,6 +137,9 @@ export class RolesGuard implements CanActivate {
   }
 }
 
+/**
+ * Requires an active organization workspace on the authenticated request context.
+ */
 @Injectable()
 export class TenantGuard implements CanActivate {
   canActivate(context: ExecutionContext): boolean {

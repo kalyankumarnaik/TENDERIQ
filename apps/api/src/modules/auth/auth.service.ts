@@ -15,6 +15,7 @@ import { PrismaService } from '../../common/prisma.module';
 import { AuditService } from '../../common/audit.service';
 import { IntegrationsService } from '../../common/integrations.module';
 import { decryptField, encryptField, sha256Hex } from '../../common/crypto.util';
+import { resolveRuntimeSecret } from '../../common/runtime-secrets';
 
 @Injectable()
 export class AuthService {
@@ -26,11 +27,11 @@ export class AuthService {
   ) {}
 
   private get accessSecret() {
-    return process.env.JWT_ACCESS_SECRET || 'dev-access-secret-change-in-production';
+    return resolveRuntimeSecret('JWT_ACCESS_SECRET');
   }
 
   private get refreshSecret() {
-    return process.env.JWT_REFRESH_SECRET || 'dev-refresh-secret-change-in-production';
+    return resolveRuntimeSecret('JWT_REFRESH_SECRET');
   }
 
   async register(

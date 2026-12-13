@@ -1,3 +1,4 @@
+import * as crypto from 'crypto';
 import * as fs from 'fs';
 import * as path from 'path';
 
@@ -13,7 +14,24 @@ import { EmailDispatcher } from '@tenderiq/notifications';
 
 const REDIS_URL = process.env.REDIS_URL || 'redis://localhost:6379';
 const AI_SERVICE_URL = process.env.AI_SERVICE_URL || 'http://localhost:8000';
-const AI_SERVICE_SECRET = process.env.AI_SERVICE_SECRET || 'dev-ai-internal-secret';
+
+const workerEphemeralSecrets = new Map<string, string>();
+/** Resolves a runtime secret for worker jobs without hardcoded credentials. */
+function resolveWorkerSecret(name: string): string {
+  const configured = process.env[name];
+  if (configured && configured.trim().length > 0) return configured.trim();
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error(`Missing required worker secret: ${name}`);
+  }
+  let value = workerEphemeralSecrets.get(name);
+  if (!value) {
+    value = crypto.randomBytes(32).toString('hex');
+    workerEphemeralSecrets.set(name, value);
+  }
+  return value;
+}
+
+const AI_SERVICE_SECRET = resolveWorkerSecret('AI_SERVICE_SECRET');
 
 const storage = new PrivateObjectStorage({
   driver: process.env.STORAGE_DRIVER === 's3' ? 's3' : 'local',
@@ -23,7 +41,7 @@ const storage = new PrivateObjectStorage({
   accessKey: process.env.STORAGE_ACCESS_KEY,
   secretKey: process.env.STORAGE_SECRET_KEY,
   bucket: process.env.STORAGE_BUCKET,
-  signingSecret: process.env.JWT_ACCESS_SECRET || 'dev-storage-signing-secret',
+  signingSecret: resolveWorkerSecret('JWT_ACCESS_SECRET'),
 });
 
 const emailer = new EmailDispatcher({

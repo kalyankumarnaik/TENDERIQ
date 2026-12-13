@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import os from 'node:os';
 import path from 'node:path';
 import fs from 'node:fs/promises';
+import crypto from 'node:crypto';
 import { PrivateObjectStorage, validateFileBufferSignature } from '../dist/index.js';
 
 describe('@tenderiq/storage', () => {
@@ -18,7 +19,7 @@ describe('@tenderiq/storage', () => {
     const storage = new PrivateObjectStorage({
       driver: 'local',
       localBasePath: tmpDir,
-      signingSecret: 'storage-test-secret',
+      signingSecret: crypto.randomBytes(24).toString('hex'),
     });
 
     const content = Buffer.from('%PDF-1.7 test content');
