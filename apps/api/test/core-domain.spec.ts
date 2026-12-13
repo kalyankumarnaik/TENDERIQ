@@ -56,7 +56,7 @@ describe('TenderIQ Core Domain & Security Unit Tests', () => {
 
   describe('Razorpay Webhook Signature Verification', () => {
     it('accepts valid HMAC-SHA256 signatures and rejects tampered payloads', () => {
-      const secret = 'rzp_webhook_test_secret_123';
+      const secret = crypto.randomBytes(16).toString('hex');
       const payload = JSON.stringify({ event: 'payment.captured', payload: { payment: { entity: { id: 'pay_1' } } } });
       const validSig = crypto.createHmac('sha256', secret).update(payload).digest('hex');
 

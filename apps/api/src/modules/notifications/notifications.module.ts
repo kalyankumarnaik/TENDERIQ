@@ -5,7 +5,17 @@ import { Server } from 'socket.io';
 import { AuthUser, CurrentUser } from '../../common/decorators';
 import { PrismaService } from '../../common/prisma.module';
 
-@WebSocketGateway({ cors: { origin: '*' }, namespace: '/ws' })
+/**
+ * Real-time notification gateway scoped to organization rooms (`org:<id>`).
+ * CORS origin is restricted to the configured frontend URL rather than wildcard `*`.
+ */
+@WebSocketGateway({
+  cors: {
+    origin: process.env.FRONTEND_URL || 'http://localhost:3000',
+    credentials: true,
+  },
+  namespace: '/ws',
+})
 export class EventsGateway {
   @WebSocketServer()
   server: Server;

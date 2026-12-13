@@ -2,7 +2,11 @@ import { Global, Injectable, Module } from '@nestjs/common';
 import { PrivateObjectStorage } from '@tenderiq/storage';
 import { EmailDispatcher } from '@tenderiq/notifications';
 import { PaymentGatewayClient } from '@tenderiq/payments';
+import { resolveRuntimeSecret } from './runtime-secrets';
 
+/**
+ * Central provider wiring private object storage, SMTP dispatch, and Razorpay billing clients.
+ */
 @Injectable()
 export class IntegrationsService {
   readonly storage: PrivateObjectStorage;
@@ -18,7 +22,7 @@ export class IntegrationsService {
       accessKey: process.env.STORAGE_ACCESS_KEY,
       secretKey: process.env.STORAGE_SECRET_KEY,
       bucket: process.env.STORAGE_BUCKET,
-      signingSecret: process.env.JWT_ACCESS_SECRET || 'dev-storage-signing-secret',
+      signingSecret: resolveRuntimeSecret('JWT_ACCESS_SECRET'),
     });
 
     this.email = new EmailDispatcher({

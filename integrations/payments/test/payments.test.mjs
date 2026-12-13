@@ -18,7 +18,7 @@ describe('@tenderiq/payments', () => {
   });
 
   it('verifies payment and webhook HMAC-SHA256 signatures', () => {
-    const secret = 'secret_key_test';
+    const secret = crypto.randomBytes(16).toString('hex');
     const paymentSig = crypto.createHmac('sha256', secret).update('ord_1|pay_1').digest('hex');
     assert.equal(verifyRazorpayPaymentSignature('ord_1', 'pay_1', paymentSig, secret), true);
     assert.equal(verifyRazorpayPaymentSignature('ord_1', 'pay_1', 'wrong', secret), false);

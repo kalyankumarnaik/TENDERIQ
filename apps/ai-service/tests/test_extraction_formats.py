@@ -8,10 +8,10 @@ import openpyxl
 from fastapi.testclient import TestClient
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
-from app.main import app  # noqa: E402
+from app.main import INTERNAL_SECRET, app  # noqa: E402
 
 client = TestClient(app)
-HEADERS = {"X-Internal-Service-Token": os.getenv("AI_SERVICE_SECRET", "dev-ai-internal-secret")}
+HEADERS = {"X-Internal-Service-Token": INTERNAL_SECRET}
 
 
 def test_extract_plain_text_chunks():

@@ -1,10 +1,11 @@
+import * as crypto from 'crypto';
 import { PrivateObjectStorage } from '@tenderiq/storage';
 
 describe('PrivateObjectStorage Signed Download Tokens', () => {
   const storage = new PrivateObjectStorage({
     driver: 'local',
     localBasePath: './storage',
-    signingSecret: 'test-vault-signing-secret-32chars',
+    signingSecret: crypto.randomBytes(24).toString('hex'),
   });
 
   it('issues and verifies short-lived signed download tokens', async () => {

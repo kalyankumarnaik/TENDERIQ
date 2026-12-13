@@ -7,6 +7,7 @@ import {
 import { EligibilityMatchStatus } from '@tenderiq/database';
 import { PrismaService } from '../../common/prisma.module';
 import { AuditService } from '../../common/audit.service';
+import { resolveRuntimeSecret } from '../../common/runtime-secrets';
 
 @Injectable()
 export class AiService {
@@ -20,7 +21,7 @@ export class AiService {
   }
 
   private get internalSecret() {
-    return process.env.AI_SERVICE_SECRET || 'dev-ai-internal-secret';
+    return resolveRuntimeSecret('AI_SERVICE_SECRET');
   }
 
   private async checkMonthlyQuota(organizationId: string) {
