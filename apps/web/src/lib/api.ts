@@ -1,5 +1,6 @@
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
 
+/** Typed HTTP error carrying API status codes and structured validation details. */
 export class ApiClientError extends Error {
   constructor(
     public readonly status: number,
@@ -10,11 +11,13 @@ export class ApiClientError extends Error {
   }
 }
 
+/** Reads the current access token from browser storage during client execution. */
 export function getStoredAccessToken(): string | null {
   if (typeof window === 'undefined') return null;
   return localStorage.getItem('tiq_access_token');
 }
 
+/** Persists access and optional refresh tokens in browser local storage. */
 export function setStoredTokens(accessToken: string, refreshToken?: string) {
   if (typeof window === 'undefined') return;
   localStorage.setItem('tiq_access_token', accessToken);
@@ -23,6 +26,7 @@ export function setStoredTokens(accessToken: string, refreshToken?: string) {
   }
 }
 
+/** Clears authentication tokens and active organization selection on logout. */
 export function clearStoredTokens() {
   if (typeof window === 'undefined') return;
   localStorage.removeItem('tiq_access_token');
@@ -30,6 +34,10 @@ export function clearStoredTokens() {
   localStorage.removeItem('tiq_org_id');
 }
 
+/**
+ * Executes a JSON or text request against the TenderIQ backend API, automatically
+ * attaching bearer credentials and the active `X-Organization-Id` workspace header.
+ */
 export async function apiFetch<T>(
   path: string,
   options: RequestInit & { skipAuth?: boolean } = {},

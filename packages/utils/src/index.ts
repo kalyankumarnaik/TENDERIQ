@@ -1,3 +1,4 @@
+/** Formats monetary values in standard Indian Rupee (`en-IN`) notation. */
 export function formatINR(amount: number | string | null | undefined): string {
   if (amount === null || amount === undefined || amount === '') {
     return 'Not Disclosed';
@@ -13,6 +14,7 @@ export function formatINR(amount: number | string | null | undefined): string {
   }).format(num);
 }
 
+/** Formats monetary values compactly using Indian Lakhs (`L`) and Crores (`Cr`). */
 export function formatIndianCompact(amount: number | string | null | undefined): string {
   if (amount === null || amount === undefined || amount === '') {
     return 'Not Disclosed';
@@ -30,6 +32,7 @@ export function formatIndianCompact(amount: number | string | null | undefined):
   return formatINR(num);
 }
 
+/** Formats timestamps explicitly in India Standard Time (`Asia/Kolkata`). */
 export function formatISTDateTime(dateInput: Date | string | null | undefined): string {
   if (!dateInput) {
     return 'Not Disclosed';
@@ -49,6 +52,7 @@ export function formatISTDateTime(dateInput: Date | string | null | undefined): 
   }).format(date)} IST`;
 }
 
+/** Normalizes arbitrary strings into lowercase hyphenated URL slugs. */
 export function slugify(value: string): string {
   return value
     .toLowerCase()
@@ -57,6 +61,7 @@ export function slugify(value: string): string {
     .replace(/^-+|-+$/g, '');
 }
 
+/** Escapes angle brackets to neutralize raw HTML tags in plain-text fields. */
 export function sanitizePlainText(input: string): string {
   return input.replace(/[<>]/g, (char) => (char === '<' ? '&lt;' : '&gt;'));
 }
@@ -137,6 +142,7 @@ export function calculateSmartBid(input: BidCalculationInput): BidCalculationRes
   };
 }
 
+/** Rounds floating-point currency values half-away-from-zero to 2 decimal places. */
 export function round2(n: number): number {
   return Math.round((n + Number.EPSILON) * 100) / 100;
 }
