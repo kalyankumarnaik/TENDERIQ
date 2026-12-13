@@ -5,26 +5,14 @@ import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { CheckCircle2 } from 'lucide-react';
 import { formatINR } from '@tenderiq/utils';
-import { apiFetch } from '@/lib/api';
+import { fetchBillingPlans } from '@/lib/api';
 import { PublicNavbar, PublicFooter } from '@/components/shell';
 import { Button, Card } from '@/components/ui';
 
 export default function PricingPage() {
   const { data: plans } = useQuery({
     queryKey: ['public-plans'],
-    queryFn: () =>
-      apiFetch<
-        Array<{
-          id: string;
-          tier: string;
-          name: string;
-          monthlyPriceInr: string | number;
-          annualPriceInr?: string | number | null;
-          description: string;
-          isCustom: boolean;
-          features: Record<string, string>;
-        }>
-      >('/billing/plans', { skipAuth: true }),
+    queryFn: fetchBillingPlans,
   });
 
   return (

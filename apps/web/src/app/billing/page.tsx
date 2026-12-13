@@ -4,7 +4,7 @@ import React from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CheckCircle2 } from 'lucide-react';
 import { formatINR, formatISTDateTime } from '@tenderiq/utils';
-import { apiFetch } from '@/lib/api';
+import { apiFetch, fetchBillingPlans } from '@/lib/api';
 import { AppShell } from '@/components/shell';
 import { Badge, Button, Card } from '@/components/ui';
 import { toast } from 'sonner';
@@ -14,18 +14,7 @@ export default function BillingPage() {
 
   const { data: plans } = useQuery({
     queryKey: ['billing-plans'],
-    queryFn: () =>
-      apiFetch<
-        Array<{
-          id: string;
-          tier: string;
-          name: string;
-          monthlyPriceInr: string | number;
-          description: string;
-          isCustom: boolean;
-          features: Record<string, string>;
-        }>
-      >('/billing/plans', { skipAuth: true }),
+    queryFn: fetchBillingPlans,
   });
 
   const { data: current } = useQuery({

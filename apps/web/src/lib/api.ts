@@ -1,3 +1,5 @@
+import type { SubscriptionPlanSummary } from '@tenderiq/types';
+
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
 
 /** Typed HTTP error carrying API status codes and structured validation details. */
@@ -79,6 +81,11 @@ export async function apiFetch<T>(
     );
   }
   return (json.data !== undefined ? json.data : json) as T;
+}
+
+/** Fetches configurable public subscription plans from the billing endpoint. */
+export function fetchBillingPlans(): Promise<SubscriptionPlanSummary[]> {
+  return apiFetch<SubscriptionPlanSummary[]>('/billing/plans', { skipAuth: true });
 }
 
 export { API_BASE };

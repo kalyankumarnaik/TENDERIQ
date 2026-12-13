@@ -1,10 +1,16 @@
-/** Formats monetary values in standard Indian Rupee (`en-IN`) notation. */
-export function formatINR(amount: number | string | null | undefined): string {
+/** Safely parses nullable currency strings or numbers into a finite number, or null when undisclosed. */
+export function parseFiniteNumber(amount: number | string | null | undefined): number | null {
   if (amount === null || amount === undefined || amount === '') {
-    return 'Not Disclosed';
+    return null;
   }
   const num = typeof amount === 'string' ? Number(amount) : amount;
-  if (Number.isNaN(num)) {
+  return Number.isFinite(num) ? num : null;
+}
+
+/** Formats monetary values in standard Indian Rupee (`en-IN`) notation. */
+export function formatINR(amount: number | string | null | undefined): string {
+  const num = parseFiniteNumber(amount);
+  if (num === null) {
     return 'Not Disclosed';
   }
   return new Intl.NumberFormat('en-IN', {
@@ -16,11 +22,8 @@ export function formatINR(amount: number | string | null | undefined): string {
 
 /** Formats monetary values compactly using Indian Lakhs (`L`) and Crores (`Cr`). */
 export function formatIndianCompact(amount: number | string | null | undefined): string {
-  if (amount === null || amount === undefined || amount === '') {
-    return 'Not Disclosed';
-  }
-  const num = typeof amount === 'string' ? Number(amount) : amount;
-  if (Number.isNaN(num)) {
+  const num = parseFiniteNumber(amount);
+  if (num === null) {
     return 'Not Disclosed';
   }
   if (num >= 10000000) {

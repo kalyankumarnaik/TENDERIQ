@@ -14,12 +14,12 @@ import {
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiBearerAuth, ApiConsumes, ApiTags } from '@nestjs/swagger';
 import { Response } from 'express';
-import { ApprovalStatus, PricingMode, ScenarioType } from '@tenderiq/database';
+import { ApprovalStatus } from '@tenderiq/database';
 import { bidCalculationSchema } from '@tenderiq/validation';
 import { AuthUser, CurrentUser } from '../../common/decorators';
 import { TenantGuard } from '../../common/guards/auth.guards';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
-import { BidsService } from './bids.service';
+import { BidCalculationPayload, BidsService } from './bids.service';
 
 @ApiTags('Bid Workspace, BOQ & Proposals')
 @ApiBearerAuth()
@@ -66,24 +66,7 @@ export class BidsController {
   saveCalculation(
     @CurrentUser() user: AuthUser,
     @Param('id') id: string,
-    @Body()
-    body: {
-      name: string;
-      scenarioType: ScenarioType;
-      pricingMode: PricingMode;
-      materialCost: number;
-      labourCost: number;
-      equipmentCost: number;
-      transportationCost: number;
-      subcontractorCost: number;
-      adminExpenses: number;
-      insuranceCost: number;
-      financingCost: number;
-      overheadPct: number;
-      contingencyPct: number;
-      taxPct: number;
-      profitPct: number;
-    },
+    @Body() body: BidCalculationPayload,
   ) {
     return this.bidsService.saveCalculation(user.organizationId!, id, body);
   }

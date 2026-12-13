@@ -1,7 +1,13 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import * as XLSX from 'xlsx';
 import { ApprovalStatus, ScenarioType, PricingMode } from '@tenderiq/database';
-import { calculateSmartBid, round2 } from '@tenderiq/utils';
+import { BidCalculationInput, calculateSmartBid, round2 } from '@tenderiq/utils';
+
+/** Request payload combining shared cost inputs with bid calculation scenario metadata. */
+export type BidCalculationPayload = BidCalculationInput & {
+  name: string;
+  scenarioType: ScenarioType;
+};
 import { PrismaService } from '../../common/prisma.module';
 import { AuditService } from '../../common/audit.service';
 
@@ -118,23 +124,7 @@ export class BidsService {
   async saveCalculation(
     organizationId: string,
     workspaceId: string,
-    input: {
-      name: string;
-      scenarioType: ScenarioType;
-      pricingMode: PricingMode;
-      materialCost: number;
-      labourCost: number;
-      equipmentCost: number;
-      transportationCost: number;
-      subcontractorCost: number;
-      adminExpenses: number;
-      insuranceCost: number;
-      financingCost: number;
-      overheadPct: number;
-      contingencyPct: number;
-      taxPct: number;
-      profitPct: number;
-    },
+    input: BidCalculationPayload,
   ) {
     const ws = await this.prisma.bidWorkspace.findFirst({ where: { id: workspaceId, organizationId } });
     if (!ws) throw new NotFoundException('Bid workspace not found');

@@ -128,3 +128,17 @@ export interface NormalizedTenderRecord {
   isDemo?: boolean;
   rawPayload?: Record<string, unknown>;
 }
+
+/**
+ * Public and organization billing plan summary returned by `/api/v1/billing/plans`.
+ */
+export interface SubscriptionPlanSummary {
+  id: string;
+  tier: string;
+  name: string;
+  monthlyPriceInr: string | number;
+  annualPriceInr?: string | number | null;
+  description: string;
+  isCustom: boolean;
+  features: Record<string, string>;
+}

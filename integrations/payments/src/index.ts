@@ -15,17 +15,20 @@ export interface PaymentOrderResult {
   isMock: boolean;
 }
 
-export function verifyRazorpayWebhookSignature(
-  rawBody: string | Buffer,
+/**
+ * Constant-time HMAC-SHA256 hex digest verification shared across webhook and checkout flows.
+ */
+export function verifyHmacSha256(
+  payload: string | Buffer,
   signature: string,
-  webhookSecret: string,
+  secret: string,
 ): boolean {
-  if (!signature || !webhookSecret) {
+  if (!signature || !secret) {
     return false;
   }
   const expected = crypto
-    .createHmac('sha256', webhookSecret)
-    .update(rawBody)
+    .createHmac('sha256', secret)
+    .update(payload)
     .digest('hex');
 
   const sigBuf = Buffer.from(signature, 'utf8');
@@ -36,25 +39,26 @@ export function verifyRazorpayWebhookSignature(
   return crypto.timingSafeEqual(sigBuf, expBuf);
 }
 
+/** Verifies an incoming Razorpay webhook payload using `X-Razorpay-Signature`. */
+export function verifyRazorpayWebhookSignature(
+  rawBody: string | Buffer,
+  signature: string,
+  webhookSecret: string,
+): boolean {
+  return verifyHmacSha256(rawBody, signature, webhookSecret);
+}
+
+/** Verifies a client checkout payment signature (`orderId|paymentId`) against key secret. */
 export function verifyRazorpayPaymentSignature(
   orderId: string,
   paymentId: string,
   signature: string,
   keySecret: string,
 ): boolean {
-  if (!orderId || !paymentId || !signature || !keySecret) {
+  if (!orderId || !paymentId) {
     return false;
   }
-  const expected = crypto
-    .createHmac('sha256', keySecret)
-    .update(`${orderId}|${paymentId}`)
-    .digest('hex');
-  const sigBuf = Buffer.from(signature, 'utf8');
-  const expBuf = Buffer.from(expected, 'utf8');
-  if (sigBuf.length !== expBuf.length) {
-    return false;
-  }
-  return crypto.timingSafeEqual(sigBuf, expBuf);
+  return verifyHmacSha256(`${orderId}|${paymentId}`, signature, keySecret);
 }
 
 export class PaymentGatewayClient {

@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import { INDIAN_STATES, TENDER_CATEGORIES, TENDERIQ_BRAND } from '@tenderiq/config';
 import { formatIndianCompact, formatISTDateTime } from '@tenderiq/utils';
-import { apiFetch } from '@/lib/api';
+import { apiFetch, fetchBillingPlans } from '@/lib/api';
 import { PublicNavbar, PublicFooter } from '@/components/shell';
 import { Badge, Button, Card, ProvenanceBadge } from '@/components/ui';
 import { toast } from 'sonner';
@@ -50,18 +50,7 @@ export default function HomePage() {
 
   const { data: plans } = useQuery({
     queryKey: ['landing-plans'],
-    queryFn: () =>
-      apiFetch<
-        Array<{
-          id: string;
-          tier: string;
-          name: string;
-          monthlyPriceInr: string | number;
-          description: string;
-          isCustom: boolean;
-          features: Record<string, string>;
-        }>
-      >('/billing/plans', { skipAuth: true }),
+    queryFn: fetchBillingPlans,
   });
 
   const handleSearch = (e: React.FormEvent) => {

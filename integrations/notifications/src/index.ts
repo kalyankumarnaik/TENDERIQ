@@ -15,6 +15,18 @@ export interface SmtpConfig {
   from: string;
 }
 
+/** Builds an `SmtpConfig` from standard SMTP environment variables. */
+export function createSmtpConfigFromEnv(): SmtpConfig {
+  return {
+    host: process.env.SMTP_HOST,
+    port: process.env.SMTP_PORT ? Number(process.env.SMTP_PORT) : 587,
+    user: process.env.SMTP_USER,
+    password: process.env.SMTP_PASSWORD,
+    from: process.env.SMTP_FROM || 'TenderIQ <noreply@tenderiq.local>',
+  };
+}
+
+/** Dispatches transactional email alerts via SMTP or structured dev preview logging. */
 export class EmailDispatcher {
   private transporter?: nodemailer.Transporter;
 

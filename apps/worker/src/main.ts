@@ -9,8 +9,8 @@ if (fs.existsSync(rootEnv) && typeof process.loadEnvFile === 'function') {
 
 import { Worker, Queue } from 'bullmq';
 import { prisma } from '@tenderiq/database';
-import { PrivateObjectStorage } from '@tenderiq/storage';
-import { EmailDispatcher } from '@tenderiq/notifications';
+import { PrivateObjectStorage, createStorageConfigFromEnv } from '@tenderiq/storage';
+import { EmailDispatcher, createSmtpConfigFromEnv } from '@tenderiq/notifications';
 
 const REDIS_URL = process.env.REDIS_URL || 'redis://localhost:6379';
 const AI_SERVICE_URL = process.env.AI_SERVICE_URL || 'http://localhost:8000';
@@ -33,24 +33,11 @@ function resolveWorkerSecret(name: string): string {
 
 const AI_SERVICE_SECRET = resolveWorkerSecret('AI_SERVICE_SECRET');
 
-const storage = new PrivateObjectStorage({
-  driver: process.env.STORAGE_DRIVER === 's3' ? 's3' : 'local',
-  localBasePath: process.env.LOCAL_STORAGE_PATH || './storage',
-  endpoint: process.env.STORAGE_ENDPOINT,
-  region: process.env.STORAGE_REGION,
-  accessKey: process.env.STORAGE_ACCESS_KEY,
-  secretKey: process.env.STORAGE_SECRET_KEY,
-  bucket: process.env.STORAGE_BUCKET,
-  signingSecret: resolveWorkerSecret('JWT_ACCESS_SECRET'),
-});
+const storage = new PrivateObjectStorage(
+  createStorageConfigFromEnv(resolveWorkerSecret('JWT_ACCESS_SECRET')),
+);
 
-const emailer = new EmailDispatcher({
-  host: process.env.SMTP_HOST,
-  port: process.env.SMTP_PORT ? Number(process.env.SMTP_PORT) : 587,
-  user: process.env.SMTP_USER,
-  password: process.env.SMTP_PASSWORD,
-  from: process.env.SMTP_FROM || 'TenderIQ <noreply@tenderiq.local>',
-});
+const emailer = new EmailDispatcher(createSmtpConfigFromEnv());
 
 async function startWorkers() {
   console.log('[Worker] Starting TenderIQ background workers...');

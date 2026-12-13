@@ -28,6 +28,21 @@ const ALLOWED_MAGIC_BYTES: Record<string, (buf: Buffer) => boolean> = {
   'text/csv': () => true,
 };
 
+/** Builds a `StorageConfig` from standard environment variables with local fallback. */
+export function createStorageConfigFromEnv(signingSecret: string): StorageConfig {
+  return {
+    driver: process.env.STORAGE_DRIVER === 's3' ? 's3' : 'local',
+    localBasePath: process.env.LOCAL_STORAGE_PATH || './storage',
+    endpoint: process.env.STORAGE_ENDPOINT,
+    region: process.env.STORAGE_REGION,
+    accessKey: process.env.STORAGE_ACCESS_KEY,
+    secretKey: process.env.STORAGE_SECRET_KEY,
+    bucket: process.env.STORAGE_BUCKET,
+    signingSecret,
+  };
+}
+
+/** Validates file magic-byte headers against an allowlist of supported procurement MIME types. */
 export function validateFileBufferSignature(buffer: Buffer, mimeType: string): boolean {
   if (!buffer || buffer.length === 0) return false;
   const validator = ALLOWED_MAGIC_BYTES[mimeType];
